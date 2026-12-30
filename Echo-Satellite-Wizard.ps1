@@ -233,7 +233,7 @@ $btnStart.Add_Click({
     $model = if ($cbModel.SelectedIndex -eq 1) { 'donut' } else { 'biscuit' }
     $dry = $chkDry.Checked
     if (-not $dry) {
-        $msg = "This will UNLOCK and WIPE the Echo '" + $cbRoom.Text + "' and install new software. It cannot be undone, and interrupting it can brick the Echo.`n`n- The Echo must never have been put on Wi-Fi with Alexa.`n- Do not unplug anything while it runs.`n`nContinue?"
+        $msg = "This will prepare to UNLOCK and WIPE the Echo '" + $cbRoom.Text + "' and install new software. You run the unlock yourself, by hand, as its author asks. It cannot be undone, and interrupting it can brick the Echo.`n`n- The Echo must never have been put on Wi-Fi with Alexa.`n- Do not unplug anything while it runs.`n`nContinue?"
         $ans = [System.Windows.Forms.MessageBox]::Show($msg, 'Before we start', 'YesNo', 'Warning')
         if ($ans -ne 'Yes') { return }
     }

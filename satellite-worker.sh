@@ -38,6 +38,7 @@ confirm_yes() { # $1 = message ; requires typing YES
   read -r ans; [ "$ans" = "YES" ] || die "Not confirmed. Nothing was changed by this stage."
 }
 pause() { if [ "$DRY" = 1 ]; then info "[dry-run] would wait: $*"; else printf '\n%s\nPress Enter when ready... ' "$*"; read -r _; fi; }
+XDA_URL="https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-2nd-gen-2016-biscuit.4761416/"
 order() { case "$1" in deps) echo 1;; repos) echo 2;; files) echo 3;; unlock) echo 4;; install) echo 5;; ha) echo 6;; *) echo 1;; esac; }
 want() { [ "$(order "$1")" -ge "$(order "$FROM")" ]; }
 
@@ -96,20 +97,28 @@ if want files; then
 fi
 
 # ---------------------------------------------------------------- 4 unlock
+# The unlock (amonet / fastbrick) is the work of R0rt1z2 and the XDA community, who ask that it is never
+# run from an installer or script. So this stage only prepares and checks; YOU run the unlock by hand.
 if want unlock; then
-  say "4/6 Unlock (amonet). This WIPES the Echo and can brick it if interrupted."
+  say "4/6 Unlock (amonet) - done by you, by hand. This WIPES the Echo and can brick it if interrupted."
+  info "Credit: the unlock is R0rt1z2's amonet work, from the XDA thread. R0rt1z2 asks that it is never run from a script, so this wizard does not run it."
   info "Before continuing: the Echo must be OFF Wi-Fi and the USB device you picked must be attached (the wizard does that)."
-  confirm_yes "Unlock and wipe the Echo '$ROOM'? Never unplug it during the unlock."
   if [ "$DRY" != 1 ]; then
     cd "$FWDIR" || die "Firmware folder missing."
     [ -d amonet ] || { mkdir -p amonet && unzip -o -q amonet-biscuit-v2.0.0.zip -d amonet; }
     fb=$(find amonet -name fastbrick.sh | head -1)
     [ -n "$fb" ] || die "fastbrick.sh not found inside the amonet zip."
-    pause "Put the Echo in fastboot mode: unplug power, then plug it back in WHILE holding the action button (the dot) until the ring turns GREEN."
-    ( cd "$(dirname "$fb")" && chmod +x ./fastbrick.sh && sudo ./fastbrick.sh ) 2>&1 | tee -a "$LOG"
-    info "If the ring turned white and TWRP started, the unlock worked."
-    pause "Wait for TWRP (white LED). Then press Enter."
-  else info "[dry-run] would run fastbrick.sh and wait for TWRP"; fi
+    fbdir=$(cd "$(dirname "$fb")" && pwd)
+    echo
+    echo "  Open a SECOND Ubuntu window (Start menu > Ubuntu) and run, following the XDA thread:"
+    echo "      cd '$fbdir'"
+    echo "      sudo ./fastbrick.sh"
+    echo "  Fastboot mode: unplug power, then plug it in WHILE holding the action button until the ring is GREEN."
+    echo "  Read the XDA thread first: $XDA_URL"
+    echo
+    confirm_yes "Have you read the XDA thread, and are you ready to unlock and wipe the Echo '$ROOM' yourself?"
+    pause "When the unlock has finished and the Echo shows TWRP (white LED), press Enter here to continue."
+  else info "[dry-run] would print the manual unlock steps and wait for you to finish them in a second window"; fi
 fi
 
 # ---------------------------------------------------------------- 5 install
